@@ -1,30 +1,73 @@
 <div align="center">
 
-# ❌⭕ Tic-Tac-Toe
+# Tic-Tac-Toe with Minimax
 
-**A polished desktop tic-tac-toe in pure Python — play a friend, or a computer that is mathematically impossible to beat.**
+**Desktop tic-tac-toe in pure Python with a game-theoretically optimal opponent, verified by exhaustive testing.**
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Tkinter](https://img.shields.io/badge/GUI-Tkinter-informational)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
-![Tests](https://img.shields.io/badge/tests-5%20passing-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-blue)
+Adversarial search · Three difficulty levels · Zero dependencies
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Tkinter](https://img.shields.io/badge/GUI-Tkinter-4B5563?style=flat-square)](https://docs.python.org/3/library/tkinter.html)
+[![Algorithm](https://img.shields.io/badge/AI-minimax-6E7781?style=flat-square)](#the-optimal-player)
+[![Dependencies](https://img.shields.io/badge/dependencies-none-2EA44F?style=flat-square)](#quick-start)
+[![Tests](https://img.shields.io/badge/tests-5%20passing-2EA44F?style=flat-square)](#verification)
+[![License](https://img.shields.io/badge/license-MIT-0A66C2?style=flat-square)](LICENSE)
+
+<img src="docs/screenshot.png" alt="Game window with a winning line highlighted" width="300">
 
 </div>
 
 ---
 
+## Overview
+
+Tic-tac-toe is a solved game: with perfect play from both sides it always ends in a draw. This project implements that
+perfect play with the **minimax** algorithm, wraps it in a clean desktop interface, and proves the claim with a test
+that plays every possible game against the computer.
+
 ## Features
 
-- **Two modes** — *vs Computer* or *2 Players* on the same screen.
-- **Three difficulty levels**
-  - *Easy* — plays random moves.
-  - *Medium* — takes a win when it sees one and blocks yours, otherwise random.
-  - *Hard* — perfect play with **minimax**; the best you can get is a draw.
-- **Running score** (wins, draws), players alternate who starts, winning line highlighted.
-- **No dependencies** — only the Python standard library.
+| Feature | Description |
+|---|---|
+| Game modes | Versus the computer, or two players on the same screen |
+| Difficulty levels | Easy, medium and hard, each backed by a distinct strategy |
+| Session score | Wins and draws tracked across games; the starting player alternates |
+| Feedback | The winning line is highlighted |
+| Shortcut | Press `N` to start a new game |
+| Portability | Standard library only; runs anywhere Python and Tk are available |
 
-## Play
+## Difficulty levels
+
+| Level | Strategy | Expected result against a strong human |
+|---|---|---|
+| Easy | Uniformly random legal move | Human usually wins |
+| Medium | Wins immediately when possible, blocks an immediate threat, otherwise random | Competitive |
+| Hard | Full minimax search | Never loses; the best a human can obtain is a draw |
+
+## The optimal player
+
+`engine.best_move()` searches the complete game tree from the current position.
+
+```mermaid
+flowchart TB
+    P[Current position] --> M1[Candidate move 1]
+    P --> M2[Candidate move 2]
+    P --> M3[Candidate move n]
+    M1 --> R1[Opponent replies<br/>minimise score]
+    M2 --> R2[Opponent replies<br/>minimise score]
+    M3 --> R3[Opponent replies<br/>minimise score]
+    R1 & R2 & R3 --> T[Terminal positions scored]
+    T --> B[Play the move with the<br/>highest guaranteed score]
+```
+
+| Element | Design |
+|---|---|
+| Search | Exhaustive minimax over at most 9! (about 362,880) move sequences, reduced by caching positions |
+| Terminal scores | +10 for a win, -10 for a loss, 0 for a draw |
+| Depth adjustment | Scores are adjusted by the number of moves played, so the engine wins as fast as possible and delays an unavoidable loss |
+| Separation of concerns | `engine.py` contains no interface code, so the rules and the AI are tested in isolation |
+
+## Quick start
 
 ```bash
 git clone https://github.com/christian1-malonga/tic_tac_toe..git tic-tac-toe
@@ -32,33 +75,43 @@ cd tic-tac-toe
 python -m tictactoe
 ```
 
-Press **N** for a new game.
-
-## How the unbeatable AI works
-
-`engine.best_move()` explores every possible continuation of the game (at most 9! ≈ 360 000 positions, reduced
-by caching) and scores each final position: **+10** for a win, **−10** for a loss, **0** for a draw, adjusted by the
-number of moves so the AI prefers to win quickly and to lose as late as possible. It then plays the move with the
-best guaranteed score.
-
-The test suite proves it: `test_hard_ai_never_loses` plays **every** possible sequence of human moves against the AI,
-whether the human or the computer starts, and checks that the human never wins.
+## Verification
 
 ```bash
 python -m unittest discover -s tests -t .
 ```
 
+| Test | What it proves |
+|---|---|
+| `test_winner_and_lines` | Every winning line is detected |
+| `test_cannot_play_taken_cell` | Illegal moves are rejected |
+| `test_ai_takes_the_win_and_blocks` | The tactical player wins and defends correctly |
+| `test_hard_ai_never_loses` | Exhaustive: every possible sequence of human moves, with either side starting, never beats the hard AI |
+| `test_easy_ai_plays_legal_moves` | The random player only plays legal moves |
+
 ## Project structure
 
 ```
-tictactoe/
-├── engine.py    rules, minimax, easy/medium/hard players (no GUI code → easy to test)
-├── gui.py       Tkinter window
-└── __main__.py  entry point: python -m tictactoe
-tests/
-└── test_engine.py
+tic_tac_toe/
+├── tictactoe/
+│   ├── engine.py      Rules, minimax and the three players
+│   ├── gui.py         Tkinter interface
+│   └── __main__.py    Entry point (python -m tictactoe)
+├── tests/
+│   └── test_engine.py Test suite
+└── docs/              Screenshot
 ```
+
+## Possible extensions
+
+- [ ] Alpha-beta pruning and a benchmark against plain minimax
+- [ ] Generalisation to n x n boards with k in a row, using depth-limited search and heuristics
+- [ ] Reinforcement-learning agent trained by self-play, evaluated against the minimax player
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ## Author
 
-**Christian Malonga** — [@christian1-malonga](https://github.com/christian1-malonga) · [MIT License](LICENSE)
+**Christian Malonga** — AI Engineer · [GitHub](https://github.com/christian1-malonga)
