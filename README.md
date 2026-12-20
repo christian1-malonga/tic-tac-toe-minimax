@@ -70,7 +70,7 @@ flowchart TB
 ## Quick start
 
 ```bash
-git clone https://github.com/christian1-malonga/tic_tac_toe..git tic-tac-toe
+git clone https://github.com/christian1-malonga/tic-tac-toe-minimax.git tic-tac-toe
 cd tic-tac-toe
 python -m tictactoe
 ```
